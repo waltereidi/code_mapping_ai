@@ -1,0 +1,152 @@
+salve em uma pasta specs na raiz do workspace. 
+
+as especificações abaixo descrevem camadas de dados que devem ser identificadas durante o processo de mapeamento 
+do sistema e devem ser rigorosamente aplicadas 
+
+camadas :
+1 - structural comprehension
+2 - call flow comprehension
+3 - tech stack / client heuristics 
+
+dados para alimentação do mapeamento : 
+as pastas de alimentação do mapeamento devem estar na pasta 
+1 - input - contém dados fornecidos de um banco de dados 
+2 - mapping - contém os arquivos com código fonte do sistema, cada subpasta no primeiro nível 
+representa o código fonte de uma aplicação 
+
+--especificações de cada camada 
+1 -- *****structural comprehension
+    -- implementar modelo de identidade para a informação
+    -- a informação de tabelas deve conter um modelo de identidade que descreva que ela vem de um banco relacional e esta identidade nunca poderá ser 
+confundida com outra identidade , esta identidade deve classificar a informação como parte de uma estrutura de banco de dados 
+    -- esta camada deve utilizar os dados na pasta input para mapear as tabelas de banco de dados existentes no sistema e suas relações com outras
+tabelas existentes no banco de dados 
+    -- deve mapear nas fontes de dados do sistemas de uma forma que seja possivel formar identidades para as fontes de dados.
+para sistemas c# deve mapear todos os métodos onde suas classes devem ser identificados junto a identidade única que também deve ser somada ao nome da dll que contém 
+a classe e método e sua versão.
+    -- para código c# não interprete a classe sozinha como um mapeamento de estrutura, mas apenas os métodos e suas assinaturas
+    -- para código c# metodos devem ser distintos por nome de ordenação de seus parametros de entrada sem contar com o nome de seus métodos 
+
+****call flow comprehensio
+[ neste nível o mapeamento é referente á uma identidade do nível anterior ]
+    -- todas os mapeamentos de call flow devem ser originadas de um mapeamento com identidade de estrutural do nível anterior 
+neste nível podem haver mais objetos identificados mas todos eles devem partir de uma identidade identificada no nível anterior 
+
+    -- o objetivo deste nível é identificar todas as fontes onde acontece uma chamada até encontrar o seu fim 
+    # Fórmula Unificada de Mapeamento de Fluxo Multi-Arquivo
+
+## 1. Identificação determinística dos métodos
+
+Para qualquer método \(m\), seu identificador único é definido por:
+
+\[
+ID(m)=H(DLL \parallel Versão \parallel Namespace.Classe \parallel Assinatura(m))
+\]
+
+## 2. Fórmula principal de mapeamento e viabilidade
+
+Para qualquer caminho candidato:
+
+\[
+P=(m_0 \xrightarrow{e_1} m_1 \xrightarrow{e_2} \cdots \xrightarrow{e_k} m_k)
+\]
+
+A IA deve calcular o valor de mapeamento e viabilidade:
+
+\[
+\boxed{
+M(P)=C(P)\cdot V(P)\cdot \overline{R}(P)
+}
+\]
+
+Onde:
+
+### 2.1. Consistência de ordem
+
+\[
+C(P)=
+I\left(
+\forall i\in\{1,\ldots,k\},
+O(m_{i-1})\leq O(m_i)
+\right)
+\]
+
+### 2.2. Viabilidade e estado acumulado
+
+\[
+\boxed{
+V(P)=
+\prod_{i=1}^{k}
+\left[
+\left(
+\prod_{c\in G(e_i)\cup S_{gate}(m_i)}
+sat(c)
+\right)
+\cdot
+(1-block(e_i))
+\right]
+}
+\]
+
+### 2.3. Relevância estrutural média
+
+\[
+\boxed{
+\overline{R}(P)=
+\frac{1}{|P|}
+\sum_{i=0}^{k}
+\left[
+\frac{1+out\_deg(m_i)}
+{1+\ln(1+in\_deg(m_i))}
+\cdot
+I\left(in\_deg(m_i)\leq\theta_{util}\right)
+\right]
+}
+\]
+
+## 3. Índice de ordem dos métodos
+
+O índice de ordem de cada nó é definido por:
+
+\[
+\boxed{
+O(m)=
+10^6\cdot wave(m)
++
+10^4\cdot depth(m)
++
+10^2\cdot call\_order_{local}(m)
++
+DML\_rank(m)
+}
+\]
+
+## 4. Definição dos termos
+
+### 4.1. Identificação e ordem (O)
+
+- \(wave(m)\in\mathbb{N}\): onda topológica global do módulo (menor onda = executa antes).
+- \(depth(m)\in\mathbb{N}\): distância a partir do ponto de entrada (\(in\_deg=0\)).
+- \(call\_order_{local}(m)\in\mathbb{N}\): posição sequencial da chamada dentro do método chamador.
+- \(DML\_rank(m)\in\{0,1,2,3,4\}\):
+  - 0 = sem banco;
+  - 1 = INSERT;
+  - 2 = SELECT;
+  - 3 = UPDATE;
+  - 4 = DELETE/relatório.
+- \(I(\cdot)\in\{0,1\}\): vale 1 se a condição for verdadeira e 0 se for falsa.
+
+### 4.2. Estado acumulado e bloqueios (V)
+
+- \(G(e_i)\): conjunto de pré-condições (if/validações) na aresta \(e_i=(m_{i-1}\rightarrow m_i)\).
+- \(S_{gate}(m_i)\): pré-requisitos de estado produzidos por outros fluxos (ex.: tabela/parâmetro que precisa existir antes).
+- \(sat(c)\in\{0,0.5,1\}\):
+  - 1 = condição comprovadamente atendida pelas etapas anteriores;
+  - 0.5 = depende de preenchimento do usuário ou parâmetro não verificado;
+  - 0 = condição violada.
+- \(block(e_i)\in\{0,1\}\): vale 1 se houver retorno antecipado silencioso, exceção com rollback ativada ou módulo inativo; caso contrário, 0.
+
+### 4.3. Filtro de ruído e relevância (R)
+
+- \(in\_deg(m_i)\): grau de entrada no grafo agregado de chamadas.
+- \(out\_deg(m_i)\): grau de saída no grafo agregado de chamadas
