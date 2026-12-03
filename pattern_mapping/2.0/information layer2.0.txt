@@ -15,30 +15,55 @@ as pastas de alimentação do mapeamento devem estar na pasta
 2 - mapping - contém os arquivos com código fonte do sistema, cada subpasta no primeiro nível 
 representa o código fonte de uma aplicação 
 
+=================================================================================================
+=================================================================================================
+Regras : 
+descrita com numeração e ***** logo após indica o inicio de uma nova camada 
+descritas com -- identificam o inicio de um mapeamento que deve ser feito
+descritas com [] identifica uma regra que vale para todos os dados camada
+=================================================================================================
+=================================================================================================
+
 --especificações de cada camada 
 1 -- *****structural comprehension
-    -- implementar modelo de identidade para a informação
-    -- a informação de tabelas deve conter um modelo de identidade que descreva que ela vem de um banco relacional e esta identidade nunca poderá ser 
+[ implementar modelo de identidade para a informação a informação de tabelas deve conter um modelo de identidade que descreva que ela vem de um banco relacional e esta identidade nunca poderá ser ]
 confundida com outra identidade , esta identidade deve classificar a informação como parte de uma estrutura de banco de dados 
-    -- esta camada deve utilizar os dados na pasta input para mapear as tabelas de banco de dados existentes no sistema e suas relações com outras
-tabelas existentes no banco de dados 
-    -- deve mapear nas fontes de dados do sistemas de uma forma que seja possivel formar identidades para as fontes de dados.
+-- esta camada deve utilizar os dados na pasta input para mapear as tabelas de banco de dados existentes no sistema e suas relações com outras
+tabelas existentes no banco de dados , utilize a pasta dados/relacionamento_tabelas e dados/tabelas_sistema 
+
 para sistemas c# deve mapear todos os métodos onde suas classes devem ser identificados junto a identidade única que também deve ser somada ao nome da dll que contém 
 a classe e método e sua versão.
-    -- para código c# não interprete a classe sozinha como um mapeamento de estrutura, mas apenas os métodos e suas assinaturas
-    -- para código c# metodos devem ser distintos por nome de ordenação de seus parametros de entrada sem contar com o nome de seus métodos 
+-- para código c# não interprete a classe sozinha como um mapeamento de estrutura, mas apenas os métodos e suas assinaturas
+para código c# metodos devem ser distintos por nome de ordenação de seus parametros de entrada sem contar com o nome de seus métodos 
+nomes de colunas de tabelas devem sem identificadas através do codigo existente e feito uma identidade que seja identica a da tabela pai somada de seu nome de colunas
+do banco de dados.
+-- a pasta dados/procedures deve possuir uma identidade unica para cada tabela/coluna identificada e procedure.
 
 ****call flow comprehensio
-[ neste nível o mapeamento é referente á uma identidade do nível anterior ]
-    -- todas os mapeamentos de call flow devem ser originadas de um mapeamento com identidade de estrutural do nível anterior 
-    neste nível podem haver mais objetos identificados mas todos eles devem partir de uma identidade identificada no nível anterior 
-    utilize o arquivo formula_mapeamento_oob.md para o mapeamento de codigo c# ou código orientado a objetos
-    utilize o arquivo formula_mapeamento_oracleforms.md para o mapeamento de codigo oracle forms
+[ todas os mapeamentos de call flow devem ser originadas de um mapeamento com identidade de estrutural do nível anterior 
+ neste nível podem haver mais objetos identificados mas todos eles devem partir de uma identidade identificada no nível anterior ]
+  
+--utilize o arquivo formula_mapeamento_oob.md para o mapeamento de codigo c# ou código orientado a objetos
+utilize o arquivo formula_mapeamento_oracleforms.md para o mapeamento de codigo oracle forms
+-- a pasta dados/procedures deve fazer parte do mapeamento de call flow.
+
 
 
 ****tech stack 
 [ neste nível o mapeamento compõe os níveis anteriores, desta forma todo o mapeamento começa a possuir grupos, aqui se identificam os domínios ]
 
-definições de como identificar uma aplicação : atravéz da fonte descrita no primeiro nível estrutural dos dados, se é banco de dados 
+-- definições de como identificar uma aplicação : atravéz da fonte descrita no primeiro nível estrutural dos dados, se é banco de dados 
 ou possui um nome de aplicação 
-definições de como identificar um domínio : 
+-- definições de como identificar um domínio : devem ser obtidas no arquivo formula_mapeamento_dominio.md
+-- mapeamento de nomenclatura deve ser feito a fim nomear cada expressão linguistica que ocorre dentro do call flow junto da
+nomenclatura ubiqua de objetos que existem neste call flow, aqui devem ser identificada nomes de telas, 
+mensagens de texto em todo codigo fonte, e declaração de nomes de variáveis para  que façam parte do 
+glossário ubiquo dessa parte do call flow
+
+-- mapeamento de relacionamento de dados deve identificar de qual parte do call flow ocorreu, este mapeamento identifica 
+como as tabelas e quais tabelas e colunas precisam trabalhar juntas e sobre quais condições as fazem, isto envolve identificar predicados 
+e condições de joins presentes no call flow 
+
+-- mapeamento de infraestrutura deve ser capaz de identificar quais partes da regra de negocio envolvem quais callflows
+-- mapeamento de setores deve ser capaz de identificar quais partes de call flow são utilizados por cada setor devem ser feitos pela pasta dados/acesso_por_tela
+
