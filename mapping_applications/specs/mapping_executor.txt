@@ -1,0 +1,27 @@
+gere as specs para uma aplicação .NET 10 
+que faça as seguintes rotinas .
+
+configurações da aplciação , a configuração deve estar em um arquivo appsettings.json : 
+
+a aplicação deve ter uma configuração de diretorio base onde todos os outros diretórios descritos utilizaram este diretório. 
+configuração para token de usuário do github 
+configuração para usuario do github 
+
+
+deve poder ser executada por linha de comando em ambiente linux ou windows, seu objetivo é que possa ser configurada 
+em um cron ou scheduler com uma linha de comando que não precisa ser modificada e nem parametrizada, toda a parametrização deve estar localizada no launchSettings.json 
+
+
+solicite ao github a data da ultima modificação de uma branch de um repositório,
+crie uma pasta com a nome da branch com data e hora atual , faça o download dos arquivos novos do repositório nesta pasta. 
+
+utilize arquitetura em camadas e veja se é necessario a utilziação de um banco de dados para controle dos processos desses requisitos. 
+a arquitetura deve conter um nível para a entrada de comandos , outro nível para serviço e o ultimo nível para bancos de dados 
+seguindo o fluxo : CLI -> servico -> infrastructure 
+configurações de banco de dados devem estar contidas no launch settigns
+
+a camada de CLI deve receber o comando para iniciar a aplicação e redirecionar imediatamente para a 
+camada de serviço que deve orquestrar as chamadas de banco necessárias, isole um arquivo de serviço por comando da camada CLI 
+
+
+
