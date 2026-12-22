@@ -7,13 +7,8 @@ a aplicação deve ter uma configuração de diretorio base onde todos os outros
 configuração para token de usuário do github 
 configuração para usuario do github 
 
-
 deve poder ser executada por linha de comando em ambiente linux ou windows, seu objetivo é que possa ser configurada 
 em um cron ou scheduler com uma linha de comando que não precisa ser modificada e nem parametrizada, toda a parametrização deve estar localizada no launchSettings.json 
-
-
-solicite ao github a data da ultima modificação de uma branch de um repositório,
-crie uma pasta com a nome da branch com data e hora atual , faça o download dos arquivos novos do repositório nesta pasta. 
 
 utilize arquitetura em camadas e veja se é necessario a utilziação de um banco de dados para controle dos processos desses requisitos. 
 a arquitetura deve conter um nível para a entrada de comandos , outro nível para serviço e o ultimo nível para bancos de dados 
@@ -22,6 +17,53 @@ configurações de banco de dados devem estar contidas no launch settigns
 
 a camada de CLI deve receber o comando para iniciar a aplicação e redirecionar imediatamente para a 
 camada de serviço que deve orquestrar as chamadas de banco necessárias, isole um arquivo de serviço por comando da camada CLI 
+-- garanta que cada chamada de comando cli seja bem documentada a ponto de saber quais variações de comandos serão formados para ser concatenados ao
+comando cli de chamada em um arquivo readme de chamadas de comandos cli e quais respostas são esperadas pela aplicação, especifique de forma mais exata possível
+quais tipos de dados e variações podem conter a resposta esperada do comando cli 
+
+--- configurações 
+*branchdlls : esta configuração deve permitir separar por virgula e deve ser feito uma implementação de uma lista ou queue retornará o próximo candidato da lista
+caso a leitura da primeira variavel não seja encontrada 
+leituras ao github desta variavel devem contar com este funcionalidade que verificará antes se o nome da branch para o repositório existe ou não e deve haver uma valvula de escape que fará um log
+apenas para a operação de leitura do github que informará se houve falhas na tentativa de leitura do repositório , caso haja falhas o repositório deve ser 
+desconsiderado mas não irá parar a operação, deverá dar continuidade de onde parou.
+
+----- operação de versionamento --------
+    [etapa de identificação]
+deverá ser feito uma identificação que quais arquivos foram modificados no repositório e branch da configuração repositoriodlls e branchdlls.
+esta etapa identificará o nome dos arquivos de dll modificados e fará uma comparação com outra consulta ao github com modificações feitas á todos os repositórios existentes no github.
+deve haver uma tabela com um dicionário que identificará cada nome de dll baixada dos arquivos repositoriodlls com seus respectivo nome de repositório do github. 
+deve ser feito uma consulta antes nesta tabela para verificar se já existe um dicionário que identifique o nome da dll com seu repositório , caso não haja deve ser executado a 
+segunda opção 
+-- opção 2 : deve haver uma operação que chamará uma linha de comando cli que informará junto a linha de comando que informará uma por vez o nome da dll que foi atualizada e em seguida todos os 
+nomes candidatos a terem uma correlação, o nome da configuração que armazenará esta linha de comando é : comandocliencontrarcorrelacao
+
+    [etapa de versionamento]
+solicite ao github a data da ultima modificação de uma branch de um repositório identificados na etapa anterior,
+crie uma pasta com a nome da branch com data e hora atual , faça o download dos arquivos novos do repositório nesta pasta. 
+deve ser adicionado um serviço que receba o nome do commit , branch e repositório para
+ler as modificações efetuadas na branch e salvar o texto em um arquivo dentro da pasta apropriada.
+a operação deve ser chamada de baixarModificações do repositoriodlls e branchdlls 
+salve apenas o texto do codigo modificado 
+deve ser salvo em uma tabela saberá quais dlls foram modificadas uma linha para cada arquivo identificado com modificação
+
+---- operação de atualizacao ------------
+deve ter um serviço que irá atualizar fazer um pull de uma branch e repositório descritos na configuração como repositoriodlls e branchdlls 
+e terá sempre uma pasta com os arquivos desse repositório para manter completamente atualizado 
+
+---- operação de conversão de texto --------------
+deve haver nas configurações uma configuracao para o nome da pasta que deve conter os arquivos em formato de texto para serem mapeados 
+com nome dllsdecodificadas.
+a operação de conversão de texto deve decodificar utilizando um decoder do ilspy a todas as dlls da pasta repositoriodlls com sua saída para a pasta dllsdecodificadas
+deve ser feito antes de iniciar a operação o um backup da ultima decodificação de dlls caso exista alguma na pasta dllsdecodificadas .
+iniciar a decodificação após o backup bem sucedido, caso haja um erro nesta etapa toda a operação deve ser abortada , e deverá ser salvo no banco de dados em uma 
+tabela de logs para a operação de mapeamento , o salvar em log deve ser um metodo em um arquivo de serviço especifico apenas para logs que deve ser chamado na camada de serviços para a operação de conversão em texto 
+após backup bem sucedido deve se iniciar o processo de decodificação e um erro nesta etapa também aborta toda a operação e salva em log 
+após a decodificação bem sucedida um log do tipo sucesso deve ser gravado. 
+
+---- operação de inicio de mapeamento, chamada ao modelo de IA --- 
+deve haver uma configuração com nome comandoCLImapeamentoCompleto que deverá ser executado nesta etapa como 
+um comando de shell ao sistema operacional
 
 
 
